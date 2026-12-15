@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
+  />
+  <title>蓝湾漂流记 · 海底打捞</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    body {
+      margin: 0;
+      background: #087bb4;
+      color: white;
+      font:
+        bold 16px "Microsoft Yahei",
+        sans-serif;
+      overflow: hidden;
+    }
+    svg {
+      display: block;
+      overflow: visible;
+    }
+    #sea,
+    #world {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    #world {
+      cursor: crosshair;
+    }
+    button {
+      color: white;
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      transition:
+        filter 0.15s,
+        transform 0.15s;
+    }
+    button:hover {
+      filter: brightness(1.09);
+    }
+    button:active {
+      transform: translateY(3px);
+    }
+    header,
+    nav,
+    .row,
+    .pill,
+    .circ,
+    #cast,
+    #mission,
+    #toast {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    header {
+      position: absolute;
+      top: max(18px, env(safe-area-inset-top));
+      left: 2%;
+      right: 2%;
+      justify-content: space-between;
+    }
+    .row {
+      gap: 14px;
+    }
+    .pill,
+    #mission,
+    .circ {
+      background: #084476db;
+      border: 2px solid #fff9;
+      border-radius: 30px;
+      box-shadow: 0 3px 0 #06477a52;
+      text-shadow: 0 2px #04385d;
+    }
+    .pill {
+      height: 42px;
+      gap: 9px;
+      min-width: 102px;
+      font-size: 20px;
+      padding: 0 15px 0 7px;
+    }
+    .pill svg {
+      width: 39px;
+      height: 39px;
+    }
+    .circ {
+      width: 46px;
+      height: 46px;
+    }
+    .circ svg {
+      width: 26px;
+      height: 26px;
+    }
+    #mission {
+      position: absolute;
+      top: 78px;
+      left: 2%;
+      padding: 7px 15px 7px 9px;
+      gap: 7px;
+      font-size: 15px;
+    }
+    #mission svg {
+      width: 23px;
+      height: 23px;
+    }
+    nav {
+      position: absolute;
+      bottom: max(28px, env(safe-area-inset-bottom));
+      left: 0;
+      right: 0;
+      gap: 32px;
+      pointer-events: none;
+    }
+    nav button {
+      pointer-events: auto;
+    }
+    #cast,
+    .big {
+      background: linear-gradient(#fff68b, #ffcc35 52%, #ffa71e);
+      box-shadow:
+        inset 0 3px #fffcc8,
+        0 5px #c46a15,
+        0 8px #082f52;
+      border: 3px solid #593515;
+      border-radius: 44px;
+      color: #69330d;
+      font-size: 28px;
+      letter-spacing: 3px;
+      text-shadow: 0 2px #fff78c;
+      padding: 0 36px;
+      height: 74px;
+      min-width: 220px;
+      gap: 9px;
+      font-weight: 1000;
+    }
+    #cast svg {
+      width: 44px;
+      height: 44px;
+    }
+    .side {
+      position: relative;
+      text-shadow: 0 2px 2px #013255;
+      font-size: 16px;
+    }
+    .side .circ {
+      width: 66px;
+      height: 66px;
+      margin-bottom: 5px;
+      background: linear-gradient(#59defb, #197bd1);
+      border: 3px solid #bdfaff;
+      box-shadow:
+        0 4px #053965,
+        inset 0 -4px #075da7;
+    }
+    .side svg {
+      width: 48px;
+      height: 48px;
+    }
+    .ready:after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 14px;
+      height: 14px;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: #ff5437;
+    }
+    #toast {
+      position: absolute;
+      top: 37%;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      pointer-events: none;
+      font-size: 18px;
+      text-shadow: 0 2px 3px #00325a;
+      background: #013765d9;
+      border-radius: 25px;
+      padding: 9px 18px;
+      transition: opacity 0.2s;
+    }
+    dialog {
+      background: linear-gradient(#effeff, #c2efff);
+      border: 4px solid white;
+      box-shadow: 0 7px #1576aa;
+      border-radius: 25px;
+      color: #094375;
+      text-align: center;
+      width: min(380px, 92vw);
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #01254099;
+      backdrop-filter: blur(4px);
+    }
+    h2 {
+      margin: 4px 0 16px;
+    }
+    dialog svg {
+      width: 95px;
+      height: 88px;
+      margin: auto;
+    }
+    p {
+      line-height: 1.75;
+    }
+    dialog .big {
+      height: 52px;
+      font-size: 19px;
+      min-width: 150px;
+      padding: 0 18px;
+      margin: 6px auto 16px;
+    }
+    .close {
+      color: #17659c;
+      display: block;
+      margin: auto;
+      padding: 6px;
+    }
+    button:disabled {
+      filter: grayscale(0.85);
+      cursor: default;
+    }
+    @media (max-width: 750px) {
+      header {
+        top: 12px;
+      }
+      .row {
+        gap: 5px;
+      }
+      .pill {
+        min-width: 0;
+        font-size: 15px;
+        padding: 0 8px 0 3px;
+        height: 34px;
+        gap: 3px;
+      }
+      .pill svg {
+        width: 27px;
+        height: 27px;
+      }
+      .circ {
+        width: 34px;
+        height: 34px;
+      }
+      .circ svg {
+        width: 19px;
+        height: 19px;
+      }
+      #mission {
+        top: 53px;
+        font-size: 13px;
+        padding: 4px 10px;
+      }
+      nav {
+        gap: 20px;
+        bottom: 20px;
+      }
+      #cast {
+        font-size: 23px;
+        min-width: 155px;
+        height: 62px;
+        padding: 0 14px;
+      }
+      .side .circ {
+        width: 54px;
+        height: 54px;
+      }
+      .side svg {
+        width: 40px;
+        height: 40px;
+      }
+      .side {
+        font-size: 14px;
+      }
+      #toast {
+        font-size: 14px;
+      }
+    }
+    @media (max-width: 390px) {
+      .pill {
+        font-size: 13px;
+        padding-right: 5px;
+      }
+      .pill svg {
+        width: 21px;
+      }
+      .row {
+        gap: 3px;
+      }
+      nav {
+        gap: 12px;
+      }
+    }
+    @media (max-height: 550px) {
+      nav {
+        bottom: 4px;
+        scale: 0.76;
+        transform-origin: bottom;
+      }
+      header {
+        top: 4px;
+        zoom: 0.8;
+      }
+      #mission {
+        top: 46px;
+        zoom: 0.8;
+      }
+    }
+  </style>
+  <body>
+    <svg id="sea" xmlns="http://www.w3.org/2000/svg"></svg
+    ><svg id="world"></svg>
+    <header>
+      <div class="pill" id="day"></div>
+      <div class="row" id="stock"></div>
+      <div class="row">
+        <button id="sound" class="circ" aria-label="音效"></button
+        ><button id="pause" class="circ" aria-label="暂停"></button>
+      </div>
+    </header>
+    <div id="mission"></div>
+    <div id="toast" style="opacity: 0"></div>
+    <nav>
+      <button class="side" id="gear"><span class="circ"></span>升级</button
+      ><button id="cast"></button
+      ><button class="side" id="build"><span class="circ"></span>建造</button>
+    </nav>
+    <dialog id="panel"></dialog>
+    <script src="art.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
